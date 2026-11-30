@@ -1,59 +1,55 @@
-# Household Wealth Prediction in the Abbay Basin (DHS Analysis)
+# Abbay Basin Household Wealth Prediction
 
-A machine learning project using Demographic and Health Surveys (DHS) household and geospatial data (`abbay-basin_2.dta`) to predict household wealth quintiles (`hv270`) and wealth index scores (`hv271`) across the Abbay Basin while preventing spatial/cluster data leakage via `StratifiedGroupKFold`.
+A machine learning pipeline for predicting household wealth quintiles and wealth index scores in the Abbay (Blue Nile) Basin using Demographic and Health Surveys (DHS) household and geospatial data.
 
----
+## Overview
 
-## Project Overview
+Understanding spatial patterns of household wealth is essential for targeted development planning, infrastructure investment, and poverty alleviation in the Abbay Basin. This project builds an end-to-end supervised machine learning workflow that:
 
-This notebook walks through an end-to-end data science workflow:
+1. Loads and cleans DHS survey records (`.dta` Stata format).
+2. Performs exploratory data analysis (EDA) on wealth quintile distributions and missing values.
+3. Uses cluster-aware stratified splitting (`StratifiedGroupKFold` grouped by `DHSCluster`) to prevent spatial data leakage between training and test sets.
+4. Preprocesses numerical and categorical survey variables using leakage-free `scikit-learn` pipelines.
+5. Trains and evaluates multiple classification models (and prepares targets for regression) to predict household wealth categories.
 
-1. **Data Loading & Inspection:** Reads `abbay-basin_2.dta` using `pyreadstat` and inspects dataset dimensions, columns, and data types.
-2. **Feature & Target Selection:** Selects geospatial, demographic, and household amenity features along with classification (`hv270`) and regression (`hv271`) targets and cluster IDs (`DHSCluster`).
-3. **Data Cleaning & Target Standardization:** Normalizes `hv270` wealth quintiles (`poorest`, `poorer`, `middle`, `richer`, `richest`) and coerces `hv271` to numeric values.
-4. **Exploratory Data Analysis (EDA):** Visualizes wealth quintile distributions, class percentages, and missing-value proportions.
-5. **Cluster-Aware Train-Test Split:** Uses `StratifiedGroupKFold` across `DHSCluster` so households from the same cluster do not leak between training and testing sets, while ensuring all five wealth classes appear in both splits.
-6. **Preprocessing Pipelines:** Imputes missing numerical values with the median and imputes + one-hot encodes categorical variables using `ColumnTransformer`.
-7. **Model Training & Evaluation:** Benchmarks multiple classification models (`Logistic Regression`, `Random Forest`, `Extra Trees`, `XGBoost`, `LightGBM`) using Accuracy, Balanced Accuracy, and Macro F1.
+## Dataset & Variables
 
----
+The notebook uses the `abbay-basin_2.dta` dataset (`2,882` observations across `4,453` raw survey columns), narrowed down to 14 core variables:
 
-## Features, Targets & Grouping
+### Predictor Features (11)
 
-* **Geospatial & Household Size Features:** `Elevationm`, `Latitude`, `Longitude`, `hv009`, `hv012`
-* **Household Amenities & Residence Features:** `hv201`, `hv205`, `hv206`, `hv207`, `hv208`, `hv025`
-* **Classification Target:** `hv270` (Wealth index quintile: `poorest`, `poorer`, `middle`, `richer`, `richest`)
-* **Regression Target:** `hv271` (Wealth index factor score combined, continuous)
-* **Group Variable:** `DHSCluster` (Cluster identifier used to prevent group leakage across train/test splits)
+| Variable | Type | Description |
+| :--- | :--- | :--- |
+| `Elevationm` | Numerical | Cluster elevation in meters |
+| `Latitude` | Numerical | Cluster geographic latitude |
+| `Longitude` | Numerical | Cluster geographic longitude |
+| `hv009` | Numerical | Number of household members |
+| `hv012` | Numerical | Number of de jure household members |
+| `hv201` | Categorical | Source of drinking water |
+| `hv205` | Categorical | Type of toilet facility |
+| `hv206` | Categorical | Household has electricity |
+| `hv207` | Categorical | Household has radio |
+| `hv208` | Categorical | Household has television |
+| `hv025` | Categorical | Type of place of residence (urban/rural) |
 
----
+### Targets & Grouping Variables (3)
 
-## Repository Structure
+* **`hv270` (Classification Target):** Household wealth index quintile (`poorest`, `poorer`, `middle`, `richer`, `richest`).
+* **`hv271` (Regression Target):** Continuous household wealth index factor score.
+* **`DHSCluster` (Grouping Variable):** DHS survey cluster ID used to enforce cluster-level separation between train and test splits.
 
-```text
-├── abbay_basin_wealth_prediction.ipynb   # Main analysis and modeling notebook
-├── abbay-basin_2.dta                     # Input DHS dataset (not tracked if large/restricted)
-└── README.md                             # Project documentation
-```
+## Methodology
 
----
+* **Target Cleaning:** Standardizes `hv270` quintile labels into consistent lowercase categories and coerces `hv271` to numeric values, dropping records missing `hv270` or `DHSCluster`.
+* **Cluster-Aware Splitting:** Iterates across random seeds with `StratifiedGroupKFold(n_splits=5)` to guarantee zero `DHSCluster` overlap while preserving all five wealth quintiles in both train and test partitions.
+* **Preprocessing Pipeline:** Uses a `ColumnTransformer` applying median imputation (`SimpleImputer`) to numerical features, and most-frequent imputation plus `OneHotEncoder(handle_unknown="ignore")` to categorical features.
+* **Models Benchmarked:** Evaluates `Logistic Regression`, `Random Forest`, `Extra Trees`, `XGBoost`, and `LightGBM` on Accuracy, Balanced Accuracy, and Macro F1.
 
 ## Setup & Usage
 
-1. **Install dependencies:**
-
+1. Install required packages:
    ```bash
    pip install pyreadstat pandas numpy matplotlib seaborn scikit-learn joblib xgboost lightgbm streamlit
    ```
-
-2. **Run the notebook:**
-   * Open the notebook in **Google Colab** or **Jupyter**.
-   * Upload `abbay-basin_2.dta` when prompted in the data-loading cell (or update the file path if running locally).
-   * Execute the cells sequentially from top to bottom.
-
----
-
-## Notes
-
-* `LabelEncoder` encodes target classes alphabetically (`0: middle`, `1: poorer`, `2: poorest`, `3: richer`, `4: richest`).
-* `StratifiedGroupKFold` searches across random seeds to find a split where both training and test sets retain all five classes without sharing `DHSCluster` groups.
+2. Open the notebook in **Google Colab** or **Jupyter Notebook**.
+3. Upload `abbay-basin_2.dta` when prompted (or adjust the file path for local execution) and run all cells sequentially.
