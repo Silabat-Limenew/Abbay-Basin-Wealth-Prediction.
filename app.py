@@ -4,7 +4,7 @@ import pandas as pd
 import joblib
 
 st.set_page_config(
-    page_title="Abbay Basin Wealth Predictor",
+    page_title="Household Wealth Prediction and Wealth Index Estimation in the Abbay Basin, Ethiopia",
     page_icon="🏠",
     layout="centered"
 )
