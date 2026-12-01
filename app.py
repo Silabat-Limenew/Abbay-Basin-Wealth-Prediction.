@@ -4,7 +4,7 @@ import pandas as pd
 import joblib
 
 st.set_page_config(
-    page_title="Household Wealth Prediction and Wealth Index Estimation in the Abbay Basin, Ethiopia",
+    page_title="Household Wealth Prediction",
     page_icon="🏠",
     layout="centered"
 )
@@ -18,11 +18,16 @@ def load_models():
     return classifier, regressor, metadata, label_encoder
 
 classifier, regressor, metadata, label_encoder = load_models()
+st.title(
+    "🏠 Household Wealth Prediction "
+    "and Wealth Index Estimation"
+)
 
-st.title("🏠 Abbay Basin Wealth Predictor")
 st.write(
-    "Machine Learning Based Household Wealth "
-    "Prediction System - Abbay Basin, Ethiopia."
+    "Household Wealth Classification and "
+    "Wealth Index Estimation in the "
+    "Abbay Basin, Ethiopia."
+
 )
 
 st.divider()
